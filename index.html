@@ -1,571 +1,224 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Formatura • Dra. Tainá Jatobá</title>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            marsala: {
-              DEFAULT: '#5E1924',
-              dark: '#421018',
-              light: '#7A2432',
-              soft: '#963A48',
-            },
-            gold: {
-              DEFAULT: '#C5A059',
-              light: '#E3C88B',
-              dark: '#9A7632',
-              foil: '#D4AF37',
-            },
-            cream: {
-              DEFAULT: '#F9F6F0',
-              warm: '#F2ECE1',
-              paper: '#EDE5D8',
-            }
-          },
-          fontFamily: {
-            script: ['"Great Vibes"', 'cursive'],
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Montserrat"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* Fundo com textura sutil de papel floral em relevo */
-    body {
-      background-color: #F4EFE6;
-      color: #421018;
-      overflow-x: hidden;
-    }
-
-    .paper-texture {
-      background-color: #F9F6F0;
-      background-image:
-        radial-gradient(rgba(197, 160, 89, 0.08) 1px, transparent 0),
-        radial-gradient(rgba(94, 25, 36, 0.03) 1px, transparent 0);
-      background-size: 32px 32px;
-      background-position: 0 0, 16px 16px;
-    }
-
-    /* Overlay do envelope interativo */
-    #envelope-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(145deg, #F5EFE4 0%, #EAE0D0 100%);
-      transition: opacity 0.9s ease, visibility 0.9s ease;
-    }
-
-    #envelope-overlay.opened {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .envelope-stage {
-      perspective: 1200px;
-      width: min(92vw, 420px);
-      height: min(140vw, 560px);
-      position: relative;
-      cursor: pointer;
-    }
-
-    .envelope-card {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      background: linear-gradient(180deg, #F8F3EA 0%, #EEE6D8 100%);
-      border-radius: 14px;
-      box-shadow:
-        0 25px 60px rgba(66, 16, 24, 0.22),
-        0 0 0 1px rgba(197, 160, 89, 0.35),
-        inset 0 0 40px rgba(255, 255, 255, 0.7);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Abas do envelope em CSS com sombra realista */
-    .flap {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .flap-top {
-      clip-path: polygon(0 0, 100% 0, 50% 52%);
-      background: linear-gradient(180deg, #FCF9F4 0%, #EAE0D1 100%);
-      filter: drop-shadow(0 8px 14px rgba(66, 16, 24, 0.14));
-      transform-origin: top center;
-      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 4;
-    }
-
-    .flap-bottom {
-      clip-path: polygon(0 100%, 100% 100%, 50% 48%);
-      background: linear-gradient(0deg, #E8DEC9 0%, #F7F2E9 100%);
-      filter: drop-shadow(0 -4px 10px rgba(66, 16, 24, 0.08));
-      z-index: 3;
-    }
-
-    .flap-left {
-      clip-path: polygon(0 0, 52% 50%, 0 100%);
-      background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EB 100%);
-      z-index: 2;
-    }
-
-    .flap-right {
-      clip-path: polygon(100% 0, 48% 50%, 100% 100%);
-      background: linear-gradient(270deg, #EFE7DA 0%, #F8F3EB 100%);
-      z-index: 2;
-    }
-
-    .envelope-stage.opening .flap-top {
-      transform: rotateX(180deg);
-    }
-
-    .envelope-stage.opening .wax-seal-wrapper {
-      transform: scale(1.12);
-      opacity: 0;
-    }
-
-    /* Lacre de cera dourado */
-    .wax-seal-wrapper {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 0.5s ease, opacity 0.5s ease;
-    }
-
-    .wax-seal {
-      width: 112px;
-      height: 112px;
-      border-radius: 48% 52% 49% 51% / 51% 48% 52% 49%;
-      background: radial-gradient(circle at 32% 28%, #F0D999 0%, #D4AF37 38%, #A67C2E 78%, #7E5A1B 100%);
-      box-shadow:
-        0 12px 28px rgba(66, 16, 24, 0.35),
-        inset 0 4px 10px rgba(255, 248, 220, 0.65),
-        inset 0 -6px 14px rgba(92, 62, 12, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      animation: pulseSeal 2.6s ease-in-out infinite;
-    }
-
-    .wax-seal::before {
-      content: "";
-      position: absolute;
-      inset: 9px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(126, 90, 27, 0.45);
-      box-shadow: inset 0 2px 6px rgba(92, 62, 12, 0.35), 0 1px 2px rgba(255, 248, 220, 0.5);
-    }
-
-    @keyframes pulseSeal {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.045); }
-    }
-
-    /* Dourado metálico em texto */
-    .gold-text {
-      background: linear-gradient(135deg, #9A7632 0%, #D4AF37 45%, #F0D999 60%, #A67C2E 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    /* Moldura delicada */
-    .ornate-border {
-      border: 1px solid rgba(197, 160, 89, 0.45);
-      box-shadow: 0 0 0 6px #F9F6F0, 0 0 0 7px rgba(94, 25, 36, 0.12);
-    }
-
-    /* Animação suave de entrada */
-    .fade-in-up {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-    .fade-in-up.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formatura • Dra. Tainá Jatobá</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Montserrat:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{colors:{marsala:'#6E2432',gold:'#A38160',cream:'#FAF7F2'},fontFamily:{script:['"Pinyon Script"','cursive'],serif:['"Cormorant Garamond"','serif'],sans:['Montserrat','sans-serif']}}}}
+</script>
+<style>
+body{background:#F4EFE7;color:#4A121B;overflow-x:hidden}
+.tj{display:block;margin:auto;aspect-ratio:395/600;background:#A38160;-webkit-mask:var(--tj) center/contain no-repeat;mask:var(--tj) center/contain no-repeat}
+:root{--tj:url("data:image/png;base64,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BElpQw2rMy5aHT0jt7WptzXoKTGO7NiTmwu1Ztav0r67pqTOa+XTwntyXZs3dTzOVWryuH07ktyd/MJKBO/zXjZMiMNWqdQjM6dmYkTdShNORuDJDIjhpU3X5aa1XFP7qSgN3/OS3LX/1ALBmH3d8L/e4Aluyc1IrIq1271SsFQjzYX3lNwS3Fty0+VnQp53Grb22bFA4H3W4YkA0Mz8Ldp0rGKktcaYlFuC+0O5NephGbbGloZM46BV/fM27bevYpTU3xmwjT5KccMixQcJel1nBmL0j7R20U6YFH9vaVSpCylSLwbz+fsfNdLGVbltQ2+r85aXmYWIgRR+5ixK3FbOd0dEjP6KkaaIPCHXFXu1iRR1xIC84o1TzPWYcmdiZSFi9Je03GnfsRTqprIzUo8YCSUtvTMFS5+ifmwXYkCm8XazX+BSIMZZMZwSMd6LOQIhBrQkDVP1yxYtPuDtQoyzLLyTfvecVfv9iRED+lJ8J12MGTVZ7xzDeTNXClLNlOieRQw4waTc8lT2u0IM8PGO1Rjsd4UY4KOi1p9/ghhcglzi7QhDGoUY4KNsYlB4Iwb4mCaNQgxoHjEqXAbEgJOUlN39dBEDEAMxIE7GxfgFYsApCin//YgBfaHRZykQA4BUCgAxABADKL4BMQAQAwAxABADqDEQAwAxABADzpwGlwAxABADADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAQAwAxABADADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxAAAxABADADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxABADABADADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxABADABADADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxABADADEAADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxABADADEAADEAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxABADADEAEAMAEAMAMQAQAwAxABADADEAEAMAMQAQAwAxABADADEAEAMAMbgEEDMNOxADgIgBgBgAiAEQZ52BGABEDADEAEAMAEAMAMQAQAwAxABADADEAEAMAMSArMNcKYAABSIGAKkUAGIA9FJf1BEDgOIbgFQKADEAYqSAGACn6wtqDIAAh5L2EAMGma4ksVu0IamGGDDIBpjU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")}
+#capa{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#DDD4C3;transition:opacity .9s,visibility .9s}
+#capa.aberto{opacity:0;visibility:hidden}
+#envelope{position:relative;width:100%;height:100%;max-width:480px;overflow:hidden;background:#EEE7DA;box-shadow:0 0 70px rgba(74,18,27,.18)}
+#envelope>svg{position:absolute;inset:0;width:100%;height:100%}
+#lacre{position:absolute;top:50%;left:50%;width:132px;height:132px;margin:-66px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(2px 8px 7px rgba(70,15,20,.38)) drop-shadow(0 1px 1px rgba(40,5,10,.45));transition:transform .35s}
+#lacre:hover{transform:scale(1.03)}
+#lacre svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#lacre .tj{position:absolute;left:50%;top:50%;height:50px;transform:translate(-50%,-50%);background:#85222e;filter:drop-shadow(-.7px -.7px 0 rgba(255,200,195,.4)) drop-shadow(.9px 1px .4px rgba(30,0,6,.65))}
+#dica{position:absolute;left:0;right:0;top:calc(50% + 92px);text-align:center;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#9C8768}
+.fade-in-up{opacity:0;transform:translateY(18px);transition:.85s}
+.fade-in-up.visible{opacity:1;transform:none}
+</style>
 </head>
-<body class="font-sans antialiased selection:bg-marsala selection:text-cream">
+<body class="font-sans">
 
-  <!-- =========================================================
-       CAPA INTERATIVA: ENVELOPE FLORAL + LACRE DE CERA DOURADO TJ
-  ========================================================== -->
-  <div id="envelope-overlay" aria-label="Capa do convite">
-    <div id="envelope-btn" class="envelope-stage" role="button" tabindex="0" aria-label="Toque para abrir o convite">
-      <div class="envelope-card">
-
-        <!-- Ramos florais sutis em relevo nas laterais -->
-        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-45 z-[5]" viewBox="0 0 400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#FFFFFF" stroke-width="1.4" opacity="0.9">
-            <path d="M50 520 C 42 430, 70 360, 46 280 C 30 220, 58 140, 40 50" />
-            <circle cx="46" cy="440" r="8" fill="#FAF6EE" />
-            <circle cx="58" cy="390" r="6" fill="#FAF6EE" />
-            <circle cx="42" cy="330" r="9" fill="#FAF6EE" />
-            <circle cx="54" cy="250" r="7" fill="#FAF6EE" />
-            <circle cx="42" cy="180" r="8" fill="#FAF6EE" />
-            <circle cx="50" cy="120" r="6" fill="#FAF6EE" />
-          </g>
-          <g stroke="#D9CEBC" stroke-width="1.2" opacity="0.75">
-            <path d="M350 520 C 358 430, 330 360, 354 280 C 370 220, 342 140, 360 50" />
-            <circle cx="354" cy="440" r="8" fill="#F2EADF" />
-            <circle cx="342" cy="390" r="6" fill="#F2EADF" />
-            <circle cx="358" cy="330" r="9" fill="#F2EADF" />
-            <circle cx="346" cy="250" r="7" fill="#F2EADF" />
-            <circle cx="358" cy="180" r="8" fill="#F2EADF" />
-            <circle cx="350" cy="120" r="6" fill="#F2EADF" />
-          </g>
-        </svg>
-
-        <!-- Abas do envelope -->
-        <div class="flap flap-left"></div>
-        <div class="flap flap-right"></div>
-        <div class="flap flap-bottom"></div>
-        <div class="flap flap-top"></div>
-
-        <!-- Texto sutil no topo do envelope -->
-        <div class="absolute top-10 inset-x-0 text-center z-10 pointer-events-none px-6">
-          <p class="font-serif italic text-marsala/80 text-lg tracking-wide">Convite de Formatura</p>
-        </div>
-
-        <!-- Lacre de Cera Dourado com Monograma TJ -->
-        <div class="wax-seal-wrapper">
-          <div class="wax-seal">
-            <!-- Monograma TJ fiel à identidade visual enviada -->
-            <svg width="56" height="68" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Monograma TJ">
-              <path d="M12 18 H88 C86 24, 86 28, 88 33 C82 26, 76 22, 65 22 H55 V84 C55 96, 48 103, 38 103 V22 H35 C24 22, 18 26, 12 33 C14 28, 14 24, 12 18 Z" fill="#6E4E16" opacity="0.88" />
-              <path d="M63 32 C69 32, 72 35, 72 42 V82 C72 103, 56 116, 36 116 C28 116, 22 112, 22 107 C22 102, 27 99, 32 101 C37 103, 41 106, 46 104 C56 100, 61 90, 61 78 V42 C61 36, 61 33, 63 32 Z" fill="#6E4E16" opacity="0.88" />
-              <!-- Brilho sutil de alto relevo -->
-              <path d="M12 17 H88 C86 23, 86 27, 88 32 C82 25, 76 21, 65 21 H55 V83 C55 95, 48 102, 38 102 V21 H35 C24 21, 18 25, 12 32 C14 27, 14 23, 12 17 Z" fill="url(#foilGrad)" />
-              <path d="M63 31 C69 31, 72 34, 72 41 V81 C72 102, 56 115, 36 115 C28 115, 22 111, 22 106 C22 101, 27 98, 32 100 C37 102, 41 105, 46 103 C56 99, 61 89, 61 77 V41 C61 35, 61 32, 63 31 Z" fill="url(#foilGrad)" />
-              <defs>
-                <linearGradient id="foilGrad" x1="12" y1="17" x2="88" y2="115" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FFF3C4" />
-                  <stop offset="0.5" stop-color="#D4AF37" />
-                  <stop offset="1" stop-color="#8A641E" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <p class="mt-6 text-[11px] uppercase tracking-[0.28em] text-marsala font-medium animate-pulse">
-            Toque para abrir
-          </p>
-        </div>
-
-        <!-- Nome na parte inferior do envelope -->
-        <div class="absolute bottom-10 inset-x-0 text-center z-10 pointer-events-none px-6">
-          <p class="font-script text-3xl text-marsala">Dra. Tainá Jatobá</p>
-          <p class="text-[10px] uppercase tracking-[0.25em] text-gold-dark mt-1">Odontologia • 2026.2</p>
-        </div>
-      </div>
-    </div>
+<div id="capa">
+  <div id="envelope">
+    <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <filter id="emb" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation=".6" result="b"/>
+          <feOffset in="b" dx=".9" dy="1" result="d"/><feFlood flood-color="#7d6748" flood-opacity=".5"/><feComposite in2="d" operator="in" result="ds"/>
+          <feOffset in="b" dx="-1.1" dy="-1.1" result="l"/><feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="l" operator="in" result="hs"/>
+          <feMerge><feMergeNode in="ds"/><feMergeNode in="hs"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        <filter id="paper" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/>
+          <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .55 -.18"/>
+        </filter>
+        <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EDE2"/><stop offset="1" stop-color="#EAE2D4"/></linearGradient>
+        <linearGradient id="gb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F2ECE1"/><stop offset="1" stop-color="#ECE4D7"/></linearGradient>
+        <radialGradient id="vi" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#8a7452" stop-opacity="0"/><stop offset="1" stop-color="#8a7452" stop-opacity=".22"/></radialGradient>
+      </defs>
+      <rect width="400" height="800" fill="#F0E8DD"/>
+      <polygon points="0,0 400,0 200,400" fill="url(#gt)"/>
+      <polygon points="0,800 400,800 200,400" fill="url(#gb)"/>
+      <path d="M0 0L200 400" stroke="#5a4630" stroke-opacity=".25" stroke-width="6" fill="none" filter="url(#bl)" transform="translate(-3 2)"/>
+      <path d="M400 0L200 400" stroke="#5a4630" stroke-opacity=".25" stroke-width="6" fill="none" filter="url(#bl)" transform="translate(3 2)"/>
+      <path d="M0 0L200 400M400 0L200 400" stroke="#B9AB94" stroke-width="1" fill="none"/>
+      <path d="M0 0L200 400" stroke="#fff" stroke-opacity=".7" stroke-width="1" fill="none" transform="translate(1.6 -.6)"/>
+      <path d="M0 800L200 400M400 800L200 400" stroke="#5a4630" stroke-opacity=".12" stroke-width="5" fill="none" filter="url(#bl)" transform="translate(-2 -1)"/>
+      <path d="M0 800L200 400M400 800L200 400" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" fill="none"/>
+      <g id="vg" filter="url(#emb)" fill="#F6F1E8" stroke="#F6F1E8" stroke-linecap="round" stroke-linejoin="round"></g><g id="vv" fill="none" stroke="#CFC2AD" stroke-width=".5" stroke-opacity=".75" stroke-linecap="round"></g>
+      <rect width="400" height="800" fill="url(#vi)"/>
+      <rect width="400" height="800" filter="url(#paper)" style="mix-blend-mode:multiply" opacity=".65"/>
+    </svg>
+    <button id="lacre" type="button" aria-label="Abrir o convite">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="wx" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#8e2236"/><stop offset=".5" stop-color="#681427"/><stop offset="1" stop-color="#3f0914"/></radialGradient>
+          <radialGradient id="wi" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#a64638"/><stop offset=".6" stop-color="#8a2a2c"/><stop offset="1" stop-color="#6a1822"/></radialGradient>
+          <linearGradient id="rm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e9e4" stop-opacity=".95"/><stop offset=".5" stop-color="#f4e9e4" stop-opacity=".1"/><stop offset="1" stop-color="#f4e9e4" stop-opacity=".5"/></linearGradient>
+          <filter id="bv" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/>
+            <feSpecularLighting in="b" surfaceScale="5" specularConstant=".9" specularExponent="22" lighting-color="#ffd9d4" result="s"><feDistantLight azimuth="225" elevation="50"/></feSpecularLighting>
+            <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+            <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".32" k4="0"/>
+          </filter>
+        </defs>
+        <path d="M60 5C73 4 80 12 90 15C103 19 105 32 110 43C117 54 111 64 112 75C112 89 99 93 91 102C82 113 70 109 59 115C46 118 39 108 28 105C15 101 16 88 9 78C2 67 9 57 8 46C8 32 21 28 28 18C37 7 49 10 60 5Z" fill="url(#wx)" filter="url(#bv)"/>
+        <circle cx="60" cy="60" r="37" fill="url(#wi)" filter="url(#bv)"/>
+        <circle cx="60" cy="60" r="38.2" fill="none" stroke="url(#rm)" stroke-width="1.3"/>
+        <circle cx="60" cy="60" r="35" fill="none" stroke="rgba(35,0,8,.35)" stroke-width="1"/>
+      </svg>
+      <span class="tj"></span>
+    </button>
+    <p id="dica">Toque para abrir</p>
   </div>
-
-  <!-- =========================================================
-       CONTEÚDO PRINCIPAL DO CONVITE
-  ========================================================== -->
-  <main class="min-h-screen paper-texture flex flex-col items-center py-6 px-3 sm:py-12 sm:px-6">
-    <article class="w-full max-w-xl bg-cream ornate-border rounded-2xl overflow-hidden shadow-2xl relative">
-
-      <!-- Faixa decorativa superior em Marsala -->
-      <div class="h-2.5 w-full bg-gradient-to-r from-marsala-dark via-marsala to-marsala-dark"></div>
-
-      <!-- Laço de Cetim Marsala (Estilo Coquette) -->
-      <div class="flex justify-center -mt-1 pt-5 pb-1 relative z-10">
-        <svg width="110" height="62" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="ribbonGrad" x1="0" y1="0" x2="120" y2="70" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#7E2232" />
-              <stop offset="0.5" stop-color="#5E1924" />
-              <stop offset="1" stop-color="#3F0D16" />
-            </linearGradient>
-          </defs>
-          <!-- Fitas pendentes -->
-          <path d="M56 32 C 48 48, 34 56, 18 66 L 26 68 C 40 58, 52 50, 58 36 Z" fill="url(#ribbonGrad)" />
-          <path d="M64 32 C 72 48, 86 56, 102 66 L 94 68 C 80 58, 68 50, 62 36 Z" fill="url(#ribbonGrad)" />
-          <!-- Laço esquerdo -->
-          <path d="M58 26 C 36 8, 8 10, 12 28 C 15 41, 38 38, 58 28 Z" fill="url(#ribbonGrad)" stroke="#C5A059" stroke-width="0.6" />
-          <!-- Laço direito -->
-          <path d="M62 26 C 84 8, 112 10, 108 28 C 105 41, 82 38, 62 28 Z" fill="url(#ribbonGrad)" stroke="#C5A059" stroke-width="0.6" />
-          <!-- Nó central -->
-          <rect x="52" y="19" width="16" height="16" rx="6" fill="#4A121C" stroke="#D4AF37" stroke-width="0.8" />
-        </svg>
-      </div>
-
-      <!-- CABEÇALHO -->
-      <header class="px-6 sm:px-10 text-center pt-2 pb-8 fade-in-up">
-        <p class="text-[11px] uppercase tracking-[0.32em] text-gold-dark font-medium mb-3">
-          Convite de Formatura
-        </p>
-
-        <h1 class="font-script text-5xl sm:text-6xl text-marsala leading-tight">
-          Dra. Tainá Jatobá
-        </h1>
-        <p class="font-serif text-lg sm:text-xl text-marsala/85 tracking-wide mt-1">
-          de Souza Oliveira
-        </p>
-
-        <div class="flex items-center justify-center gap-3 my-5">
-          <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-gold"></span>
-          <i data-lucide="sparkles" class="w-4 h-4 text-gold"></i>
-          <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-gold"></span>
-        </div>
-
-        <p class="text-xs sm:text-[13px] uppercase tracking-[0.22em] text-marsala font-semibold">
-          Odontologia &bull; SOBERANA &bull; Turma 2026.2
-        </p>
-      </header>
-
-      <!-- FOTO DA FORMANDA (puxando foto.jpg da mesma pasta) -->
-      <section class="px-8 sm:px-12 pb-10 fade-in-up">
-        <div class="relative mx-auto max-w-[300px]">
-          <div class="absolute -inset-2.5 rounded-t-full rounded-b-2xl border border-gold/60"></div>
-          <div class="relative rounded-t-full rounded-b-2xl overflow-hidden shadow-xl bg-cream-warm aspect-[3/4]">
-            <img
-              src="foto.jpg"
-              alt="Dra. Tainá Jatobá de Souza Oliveira"
-              class="w-full h-full object-cover object-top"
-              onerror="this.parentElement.innerHTML='<div class=\'flex flex-col items-center justify-center h-full text-center p-6 text-marsala/60\'><i data-lucide=\'image\' class=\'w-10 h-10 mb-2 text-gold\'></i><p class=\'font-serif text-base\'>Coloque o arquivo <strong>foto.jpg</strong><br>na mesma pasta deste site.</p></div>'; lucide.createIcons();"
-            />
-          </div>
-          <!-- Pequeno selo TJ no rodapé da foto -->
-          <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-gradient-to-br from-gold-light via-gold to-gold-dark border-2 border-cream shadow-md flex items-center justify-center">
-            <span class="font-serif font-bold text-marsala-dark text-sm tracking-tighter">TJ</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- MENSAGEM DE AGRADECIMENTO -->
-      <section class="px-7 sm:px-12 py-10 bg-cream-warm/60 border-y border-gold/25 text-center fade-in-up">
-        <h2 class="font-script text-4xl text-marsala mb-5">Agradecimento</h2>
-
-        <div class="font-serif text-[18px] sm:text-[19px] leading-relaxed text-marsala-dark/90 space-y-4">
-          <p>
-            A Deus, minha gratidão por conduzir meus passos, sustentar-me nos momentos difíceis e permitir que eu chegasse até aqui com fé e perseverança.
-          </p>
-          <p>
-            À minha família, por ser meu alicerce, pelo amor, apoio e por todos os esforços que tornaram essa conquista possível.
-          </p>
-          <p>
-            A todos que fizeram parte dessa trajetória e contribuíram, de alguma forma, para a realização deste sonho, minha sincera gratidão.
-          </p>
-          <p class="italic text-marsala font-medium">
-            Encerro este ciclo com o coração grato, a satisfação de uma etapa concluída e a certeza de que cada desafio fez parte dessa conquista. Que os próximos caminhos sejam guiados por novos propósitos, aprendizados e realizações.
-          </p>
-        </div>
-      </section>
-
-      <!-- DETALHES DO EVENTO -->
-      <section class="px-6 sm:px-12 py-10 text-center fade-in-up">
-        <p class="text-[11px] uppercase tracking-[0.28em] text-gold-dark font-medium mb-1">
-          Vamos celebrar juntos
-        </p>
-        <h2 class="font-script text-4xl text-marsala mb-6">Recepção</h2>
-
-        <div class="bg-white/75 border border-gold/40 rounded-2xl p-6 shadow-sm space-y-5">
-          <div class="grid grid-cols-2 gap-4 pb-5 border-b border-gold/25">
-            <div class="flex flex-col items-center">
-              <div class="w-10 h-10 rounded-full bg-marsala/10 text-marsala flex items-center justify-center mb-2">
-                <i data-lucide="calendar" class="w-5 h-5"></i>
-              </div>
-              <span class="text-[10px] uppercase tracking-widest text-gold-dark font-semibold">Data</span>
-              <span class="font-serif text-xl font-semibold text-marsala mt-0.5">15/01/2027</span>
-            </div>
-
-            <div class="flex flex-col items-center border-l border-gold/25">
-              <div class="w-10 h-10 rounded-full bg-marsala/10 text-marsala flex items-center justify-center mb-2">
-                <i data-lucide="clock" class="w-5 h-5"></i>
-              </div>
-              <span class="text-[10px] uppercase tracking-widest text-gold-dark font-semibold">Horário</span>
-              <span class="font-serif text-xl font-semibold text-marsala mt-0.5">22:00</span>
-            </div>
-          </div>
-
-          <div class="flex flex-col items-center">
-            <div class="w-10 h-10 rounded-full bg-marsala/10 text-marsala flex items-center justify-center mb-2">
-              <i data-lucide="map-pin" class="w-5 h-5"></i>
-            </div>
-            <span class="text-[10px] uppercase tracking-widest text-gold-dark font-semibold">Local</span>
-            <p class="font-serif text-xl font-semibold text-marsala mt-0.5">Barretus</p>
-            <p class="text-xs sm:text-sm text-marsala-dark/80 mt-1 max-w-xs leading-relaxed">
-              Av. José Theodomiro de Araújo, 3 - Atrás da Banca<br />
-              Petrolina - PE, 56308-100
-            </p>
-          </div>
-
-          <!-- Botões de Mapa e Agenda -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Barretus+Av.+Jos%C3%A9+Theodomiro+de+Ara%C3%BAjo,+3+-+Atr%C3%A1s+da+Banca,+Petrolina+-+PE,+56308-100"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-2 rounded-xl border border-marsala text-marsala hover:bg-marsala hover:text-cream transition px-4 py-3 text-xs uppercase tracking-wider font-semibold"
-            >
-              <i data-lucide="navigation" class="w-4 h-4"></i>
-              Abrir no Maps
-            </a>
-
-            <button
-              type="button"
-              onclick="salvarNaAgenda()"
-              class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-white hover:brightness-105 transition px-4 py-3 text-xs uppercase tracking-wider font-semibold shadow-sm"
-            >
-              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-              Salvar na Agenda
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONFIRMAÇÃO DE PRESENÇA (RSVP WHATSAPP) -->
-      <section class="px-6 sm:px-12 pb-12 text-center fade-in-up">
-        <div class="bg-marsala rounded-2xl p-6 sm:p-8 text-cream shadow-lg relative overflow-hidden">
-          <div class="relative z-10">
-            <p class="text-[10px] uppercase tracking-[0.28em] text-gold-light font-medium mb-1">
-              RSVP
-            </p>
-            <h2 class="font-script text-4xl text-gold-light mb-2">Confirme sua Presença</h2>
-            <p class="font-serif text-base sm:text-lg text-cream/85 mb-5">
-              Sua presença tornará essa noite ainda mais especial!
-            </p>
-
-            <form onsubmit="confirmarWhatsApp(event)" class="space-y-3 text-left">
-              <label for="guest-name" class="block text-[11px] uppercase tracking-widest text-gold-light/90">
-                Seu nome completo
-              </label>
-              <input
-                id="guest-name"
-                type="text"
-                required
-                placeholder="Digite seu nome aqui..."
-                class="w-full rounded-xl bg-cream text-marsala-dark placeholder-marsala/45 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold"
-              />
-              <button
-                type="submit"
-                class="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark text-marsala-dark font-semibold text-xs sm:text-sm uppercase tracking-wider py-3.5 shadow-md hover:brightness-105 active:scale-[0.99] transition"
-              >
-                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                Confirmar pelo WhatsApp
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- RODAPÉ -->
-      <footer class="pb-8 pt-2 text-center px-6">
-        <div class="flex items-center justify-center gap-3 mb-3">
-          <span class="h-[1px] w-10 bg-gold/50"></span>
-          <span class="font-serif font-semibold text-gold-dark tracking-widest text-sm">TJ</span>
-          <span class="h-[1px] w-10 bg-gold/50"></span>
-        </div>
-        <p class="font-script text-3xl text-marsala">Com carinho, Tainá</p>
-      </footer>
-
-      <!-- Faixa decorativa inferior em Marsala -->
-      <div class="h-2.5 w-full bg-gradient-to-r from-marsala-dark via-marsala to-marsala-dark"></div>
-    </article>
-  </main>
-
-  <script>
-    // Inicializa ícones Lucide
-    lucide.createIcons();
-
-    // Abertura interativa do envelope
-    const envelopeOverlay = document.getElementById('envelope-overlay');
-    const envelopeBtn = document.getElementById('envelope-btn');
-
-    function openEnvelope() {
-      if (envelopeBtn.classList.contains('opening')) return;
-      envelopeBtn.classList.add('opening');
-
-      setTimeout(() => {
-        envelopeOverlay.classList.add('opened');
-        revealSections();
-      }, 650);
+</div>
+<script>
+(function(){
+  var g=document.getElementById('vg'),vv=document.getElementById('vv'),h='',v='',S=1,M=false,BC=0;
+  function rnd(){S|=0;S=S+0x6D2B79F5|0;var t=Math.imul(S^S>>>15,1|S);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  function R(a,b){return a+(b-a)*rnd()}
+  function X(x){return M?400-x:x}
+  function A(a){return M?180-a:a}
+  function f(n){return n.toFixed(1)}
+  function T(x,y,a){return 'transform="translate('+f(X(x))+' '+f(y)+') rotate('+f(A(a))+')"'}
+  function pol(x,y,a,d){var r=a*Math.PI/180;return[x+Math.cos(r)*d,y+Math.sin(r)*d]}
+  function ln(x1,y1,x2,y2,w){h+='<path d="M'+f(X(x1))+' '+f(y1)+'L'+f(X(x2))+' '+f(y2)+'" fill="none" stroke-width="'+w+'"/>'}
+  function leaf(x,y,a,L){
+    var w=L*.34,tip=R(-.08,.08)*L,t=T(x,y,a);
+    h+='<path stroke="none" d="M0 0C'+f(L*.22)+' '+f(-w)+' '+f(L*.7)+' '+f(-w*.9+tip)+' '+f(L)+' '+f(tip)+'C'+f(L*.7)+' '+f(w*.9+tip)+' '+f(L*.22)+' '+f(w)+' 0 0Z" '+t+'/>';
+    v+='<path d="M0 0Q'+f(L*.5)+' '+f(tip*.3)+' '+f(L*.88)+' '+f(tip*.9)+'" '+t+'/>';
+  }
+  function flower(x,y,r,rot){r*=1.25;
+    var d='M0 0C'+f(-.5*r)+' '+f(-.1*r)+' '+f(-.64*r)+' '+f(-.8*r)+' '+f(-.2*r)+' '+f(-.97*r)+'Q0 '+f(-.84*r)+' '+f(.2*r)+' '+f(-.97*r)+'C'+f(.64*r)+' '+f(-.8*r)+' '+f(.5*r)+' '+f(-.1*r)+' 0 0Z',k,t;
+    for(k=0;k<5;k++){
+      t=T(x,y,rot+k*72);
+      h+='<path stroke="none" d="'+d+'" '+t+'/>';
+      v+='<path d="'+d+'" '+t+'/>';
+      v+='<path opacity=".6" d="M0 '+f(-.25*r)+'L0 '+f(-.66*r)+'M'+f(-.07*r)+' '+f(-.25*r)+'L'+f(-.22*r)+' '+f(-.6*r)+'M'+f(.07*r)+' '+f(-.25*r)+'L'+f(.22*r)+' '+f(-.6*r)+'" '+t+'/>';
     }
-
-    envelopeBtn.addEventListener('click', openEnvelope);
-    envelopeBtn.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openEnvelope();
+    for(k=0;k<9;k++){var an=k*40*Math.PI/180;h+='<circle stroke="none" cx="'+f(X(x)+Math.cos(an)*.3*r)+'" cy="'+f(y+Math.sin(an)*.3*r)+'" r="'+f(Math.max(.5,.05*r))+'"/>'}
+    h+='<circle stroke="none" cx="'+f(X(x))+'" cy="'+f(y)+'" r="'+f(.2*r)+'"/>';
+    v+='<circle cx="'+f(X(x))+'" cy="'+f(y)+'" r="'+f(.34*r)+'" opacity=".7"/>';
+  }
+  function branch(x,y,a,len,curv,dp,sc,fls,pf){
+    var N=Math.max(6,Math.round(len/5)),st=len/N,P=[[x,y]],Aa=[a],cx=x,cy=y,ca=a,ph=R(0,6.28),i,j,d='M'+f(X(x))+' '+f(y);
+    for(i=1;i<=N;i++){
+      ca=a+curv*i/N+Math.sin(i*.45+ph)*(dp>1?6:9);
+      var r=ca*Math.PI/180;cx+=Math.cos(r)*st;cy+=Math.sin(r)*st;
+      P.push([cx,cy]);Aa.push(ca);d+='L'+f(X(cx))+' '+f(cy);
+    }
+    h+='<path d="'+d+'" fill="none" stroke-width="'+(dp>1?1.5:dp?1:.8)+'"/>';
+    var ke=dp>1?6:dp?3:2,be=dp>1?9:5,bo=dp>1?4:3;
+    for(i=2;i<N;i++){
+      var s=(i%2)?1:-1,p=P[i],an=Aa[i],done=false;
+      for(j=0;j<fls.length;j++){
+        if(Math.round(fls[j].f*N)==i){var e=pol(p[0],p[1],an+s*48,13);ln(p[0],p[1],e[0],e[1],.9);flower(e[0],e[1],fls[j].r,an+s*48+R(-20,20)+90);done=true}
       }
-    });
-
-    // Animação suave ao rolar a página
-    function revealSections() {
-      const elements = document.querySelectorAll('.fade-in-up');
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      }, { threshold: 0.12 });
-
-      elements.forEach((el) => observer.observe(el));
-    }
-
-    // Salvar evento na agenda (Google Agenda + fallback .ics)
-    function salvarNaAgenda() {
-      const title = encodeURIComponent('Formatura - Dra. Tainá Jatobá (Recepção)');
-      const details = encodeURIComponent('Recepção de Formatura de Odontologia - SOBERANA • Turma 2026.2');
-      const location = encodeURIComponent('Barretus, Av. José Theodomiro de Araújo, 3 - Atrás da Banca, Petrolina - PE, 56308-100');
-      // 15/01/2027 22:00 BRT (01:00 UTC do dia 16/01) até 16/01/2027 04:00 BRT (07:00 UTC)
-      const dates = '20270116T010000Z/20270116T070000Z';
-      const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
-      window.open(googleCalendarUrl, '_blank', 'noopener,noreferrer');
-    }
-
-    // Confirmação de presença via WhatsApp
-    function confirmarWhatsApp(event) {
-      event.preventDefault();
-      const nomeInput = document.getElementById('guest-name');
-      const nome = nomeInput.value.trim();
-
-      if (!nome) {
-        nomeInput.focus();
-        return;
+      if(done)continue;
+      if(dp>0&&i%be==bo){
+        BC++;var sd=(BC%2)?1:-1;
+        branch(p[0],p[1],an+sd*R(36,50),dp>1?R(38,55):R(24,34),-sd*R(18,32),dp-1,sc*.92,[],pf);
+      }else if(i%ke==0){
+        var L=R(13,18)*sc*(1-.25*i/N),la=an+s*R(48,64),q=pol(p[0],p[1],la,2.2);
+        ln(p[0],p[1],q[0],q[1],.6);leaf(q[0],q[1],la,L);
       }
-
-      const telefone = '5574991588463';
-      const mensagem = `Olá, Dra. Tainá! Aqui é ${nome}. Passando para confirmar minha presença na sua recepção de formatura no dia 15/01/2027 às 22:00 no Barretus!`;
-      const url = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
     }
-  </script>
+    var en=P[N];
+    if(dp==0&&rnd()<pf)flower(en[0],en[1],R(8,11)*sc,ca+90);
+    else leaf(en[0],en[1],ca,15*sc);
+  }
+  [false,true].forEach(function(m){
+    M=m;S=m?777:321;BC=0;
+    branch(60,695,-90,500,0,2,1,[{f:.72,r:12},{f:.55,r:13},{f:.38,r:21},{f:.2,r:14}],.35);
+    branch(160,250,-108,200,-14,2,.85,[{f:.55,r:11}],.35);
+    branch(55,770,-62,215,-6,2,.9,[{f:.6,r:12}],.35);
+  });
+  g.innerHTML=h;vv.innerHTML=v;
+})();
+</script>
+
+<main class="min-h-screen py-8 px-4">
+<article class="max-w-lg mx-auto bg-cream border border-gold/30">
+
+  <header class="px-6 pt-8 pb-8 text-center fade-in-up">
+    <span class="tj" style="height:72px"></span>
+    <p class="text-[10px] uppercase tracking-[0.3em] text-gold mt-5 mb-4">Odontologia • Faculdade Soberana</p>
+    <h1 class="font-script text-[44px] text-marsala leading-tight">Dra. Tainá Jatobá</h1>
+    <p class="text-[11px] uppercase tracking-[0.3em] text-marsala mt-1">Cirurgiã-Dentista</p>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-gold mt-6">Turma 2026.2</p>
+  </header>
+
+  <section class="px-10 pb-8 fade-in-up">
+    <div class="max-w-[270px] mx-auto p-2 border border-gold/40 rounded-t-full">
+      <img src="foto.jpg" alt="Dra. Tainá Jatobá" class="w-full aspect-[3/4] object-cover object-top rounded-t-full">
+    </div>
+  </section>
+
+  <section class="px-8 pb-10 text-center fade-in-up">
+    <p class="font-serif italic text-[20px] leading-relaxed text-marsala">Com imensa alegria, tenho a honra de convidá-lo(a) para a minha recepção de formatura.</p>
+  </section>
+
+  <section class="px-7 py-10 text-center border-y border-gold/20 fade-in-up">
+    <h2 class="font-script text-[40px] text-marsala mb-5">Agradecimento</h2>
+    <div class="font-serif text-lg leading-relaxed space-y-4">
+      <p>A Deus, minha gratidão por conduzir meus passos, sustentar-me nos momentos difíceis e permitir que eu chegasse até aqui com fé e perseverança.</p>
+      <p>À minha família, por ser meu alicerce, pelo amor, apoio e por todos os esforços que tornaram essa conquista possível.</p>
+      <p>A todos que fizeram parte dessa trajetória e contribuíram, de alguma forma, para a realização deste sonho, minha sincera gratidão.</p>
+      <p class="italic text-marsala">Encerro este ciclo com o coração grato, a satisfação de uma etapa concluída e a certeza de que cada desafio fez parte dessa conquista. Que os próximos caminhos sejam guiados por novos propósitos, aprendizados e realizações.</p>
+    </div>
+  </section>
+
+  <section class="px-6 py-10 text-center fade-in-up">
+    <p class="text-[10px] uppercase tracking-[0.3em] text-gold">Vamos celebrar juntos</p>
+    <h2 class="font-script text-[40px] text-marsala mb-5">Recepção</h2>
+    <p class="font-serif text-xl text-marsala">15/01/2027 às 22:00</p>
+    <p class="font-serif text-xl text-marsala mt-4">Barretus</p>
+    <p class="text-xs font-light leading-relaxed mt-1">Av. José Theodomiro de Araújo, 3 - Atrás da Banca<br>Petrolina - PE, 56308-100</p>
+    <div class="flex flex-wrap justify-center gap-3 mt-6 text-[11px] uppercase tracking-[0.18em]">
+      <a class="border border-marsala/40 text-marsala px-4 py-2.5" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Barretus+Av.+Jos%C3%A9+Theodomiro+de+Ara%C3%BAjo,+3+-+Atr%C3%A1s+da+Banca,+Petrolina+-+PE,+56308-100">Abrir no Maps</a>
+      <a class="bg-marsala text-cream px-4 py-2.5" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Formatura+-+Dra.+Tain%C3%A1+Jatob%C3%A1&dates=20270116T010000Z/20270116T070000Z&location=Barretus,+Petrolina+-+PE">Salvar na Agenda</a>
+    </div>
+  </section>
+
+  <section class="px-6 pb-10 text-center fade-in-up">
+    <h2 class="font-script text-[38px] text-marsala">Confirme sua Presença</h2>
+    <p class="font-serif italic text-marsala/75 mb-5">Sua presença tornará essa noite ainda mais especial.</p>
+    <form id="rsvp">
+      <input id="nome" required placeholder="Seu nome completo" aria-label="Seu nome completo" class="w-full bg-white border border-gold/40 px-4 py-2.5 text-sm">
+      <button class="w-full mt-3 bg-marsala text-cream text-[11px] uppercase tracking-[0.22em] py-3">Confirmar pelo WhatsApp</button>
+    </form>
+  </section>
+
+  <footer class="pb-8 text-center">
+    <span class="tj" style="height:36px"></span>
+    <p class="font-script text-3xl text-marsala mt-2">Com carinho, Tainá</p>
+  </footer>
+</article>
+</main>
+
+<script>
+document.getElementById('lacre').onclick=function(){
+  document.getElementById('capa').classList.add('aberto');
+  var o=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.12});
+  document.querySelectorAll('.fade-in-up').forEach(function(e){o.observe(e)});
+};
+document.getElementById('rsvp').onsubmit=function(ev){
+  ev.preventDefault();
+  var n=document.getElementById('nome').value.trim();
+  var msg='Olá, Tainá! Aqui é '+n+'. Passando para confirmar minha presença na sua recepção de formatura no dia 15/01/2027 às 22:00 no Barretus!';
+  window.open('https://wa.me/5574991588463?text='+encodeURIComponent(msg),'_blank');
+};
+</script>
 </body>
 </html>
